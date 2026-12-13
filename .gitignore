@@ -1,0 +1,25 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Data and run outputs
+data/raw/
+data/processed/
+*.nwb
+*.h5
+checkpoints/
+results/*.json
+results/*.png
+!results/.gitkeep
+
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+# Local Claude Code notes, not for GitHub
+CLAUDE.md
