@@ -14,9 +14,6 @@ dependencies = [
 torch = ["torch>=2.4"]
 dev = ["pytest>=8.0", "ruff>=0.6"]
 
-[project.scripts]
-decode-benchmark = "scripts.benchmark:main"
-
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
@@ -26,6 +23,7 @@ packages = ["src/neural_decoding"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["scripts"]
 addopts = "-q"
 
 [tool.ruff]
