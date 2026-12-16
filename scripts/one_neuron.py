@@ -20,9 +20,9 @@ def reach_speed(t):
     return DISTANCE_CM / REACH_S * 30 * s**2 * (1 - s) ** 2
 
 
-def firing_rate(speed, direction, preferred):
+def firing_rate(speed, direction, preferred, baseline=BASELINE_HZ, depth=DEPTH):
     """Cosine tuning: firing rate (Hz), with angles in radians."""
-    rate = BASELINE_HZ + DEPTH * speed * np.cos(direction - preferred)
+    rate = baseline + depth * speed * np.cos(direction - preferred)
     return np.clip(rate, 0, None)  # a neuron cannot fire at a negative rate
 
 
