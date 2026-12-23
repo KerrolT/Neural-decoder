@@ -65,12 +65,17 @@ def plot_window(spikes, velocity, trial=0, t=30):
     fig.savefig(RESULTS / "window.png", dpi=150)
 
 
-def main():
-    rng = np.random.default_rng(seed=0)
+def simulate(rng):
+    """Every reach in the dataset: spikes, hand velocity and reach direction."""
     neurons = make_neurons(rng)
     direction = rng.choice(TARGET_ANGLES, size=N_TRIALS)
     spikes = draw_spikes(population_rate(direction, neurons), rng)
-    velocity = hand_velocity(direction)
+    return spikes, hand_velocity(direction), direction
+
+
+def main():
+    rng = np.random.default_rng(seed=0)
+    spikes, velocity, direction = simulate(rng)
 
     train, test = split_trials(N_TRIALS, rng)
     x_train, y_train = make_windows(spikes[train], velocity[train])
