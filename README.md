@@ -15,13 +15,19 @@ is on the [`main`](../../tree/main) branch.
 
 **First result, on simulated data:** ridge regression decodes hand velocity with
 R² = 0.930 on 40 held-out reaches (95% interval 0.921 to 0.934, from resampling
-those reaches). This simulation is easy: it has only 8 different movements, so
-every test movement also appears in training. Phase 4 makes it harder.
+those reaches). That simulation is easy: strong tuning, and only 8 different
+movements.
+
+**On varied reaches** (phase 4a), ridge scores R² = 0.596 (0.544 to 0.626). Every
+reach now has its own direction, distance, duration and start time, and tuning is
+weak enough that no neuron's rate is ever cut off at 0 Hz. The weaker tuning, not
+the variety, causes nearly all of the drop. This is the baseline for later phases.
 
 - [x] **1. One neuron:** one reach, one cosine-tuned neuron
 - [x] **2a. Population:** 96 neurons over 200 reaches to 8 targets
 - [x] **2b. Dataset:** velocity targets, trial split, causal windows
 - [x] **3. First decoder:** ridge regression, scored on held-out reaches
+- [x] **4a. Varied reaches:** every reach different, tuning exactly linear
 - [ ] **4. Harder data and a Kalman filter:** neural lead times, shared noise
 - [ ] **5. GRU:** a small recurrent network in PyTorch
 - [ ] **6. Tuning recovery:** did the network learn the true tuning?
@@ -46,7 +52,7 @@ Both are covered by tests.
 
 - **Split by trial, never by bin.** Neighbouring bins in a reach are nearly
   identical. Putting one in training and the next in test leaks the answer. For
-  ridge on the current simulation the leak is small, about 0.003 R².
+  ridge on simulated data so far, the leak is too small to measure reliably.
 - **Use only the past.** To predict velocity in a bin, the decoder sees spikes
   from that bin and the nine before it (200 ms in total). A real-time BCI
   cannot see future spikes.
@@ -61,6 +67,7 @@ uv pip install numpy matplotlib pytest
 .venv/bin/python scripts/population.py   # phase 2a
 .venv/bin/python scripts/dataset.py      # phase 2b
 .venv/bin/python scripts/ridge.py        # phase 3, about a minute
+.venv/bin/python scripts/ridge_varied.py # phase 4a, about a minute
 .venv/bin/python -m pytest
 ```
 

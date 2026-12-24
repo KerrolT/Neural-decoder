@@ -5,7 +5,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 from dataset import HISTORY, make_windows, simulate, split_trials
-from population import N_TRIALS, TIME
+from population import TIME
 
 PENALTIES = np.logspace(0, 6, 13)  # candidates from 1 to 1,000,000
 N_REPEATS = 5                      # random validation splits to average over
@@ -79,7 +79,7 @@ def penalty_curve(x, y, n_trials, split, rng):
     return scores.mean(axis=0)
 
 
-def plot_penalty(by_trial, by_bin):
+def plot_penalty(by_trial, by_bin, name):
     """Validation score against penalty, split the honest way and the leaky way."""
     fig, ax = plt.subplots(figsize=(7, 5), layout="constrained")
     for scores, label, color in [
@@ -93,11 +93,11 @@ def plot_penalty(by_trial, by_bin):
     ax.set_ylabel("validation R²")
     ax.set_title("Choosing the penalty (stars: best score)")
     ax.legend()
-    fig.savefig(RESULTS / "ridge_penalty.png", dpi=150)
+    fig.savefig(RESULTS / f"{name}_penalty.png", dpi=150)
     plt.close(fig)
 
 
-def plot_decoded(y, predicted, n_trials, shown=4):
+def plot_decoded(y, predicted, n_trials, name, shown=4):
     """True and decoded velocity for the first few test reaches."""
     time = TIME[HISTORY - 1 :]  # the first bins have no full history, so no prediction
     y = y.reshape(-1, n_trials, 2)
@@ -107,22 +107,21 @@ def plot_decoded(y, predicted, n_trials, shown=4):
         2, shown, sharex=True, sharey=True, figsize=(11, 5), layout="constrained"
     )
     for trial in range(shown):
-        for axis, name in enumerate(["vx", "vy"]):
+        for axis, part in enumerate(["vx", "vy"]):
             ax = axes[axis, trial]
             ax.plot(time, y[:, trial, axis], color="black", label="true")
             ax.plot(time, predicted[:, trial, axis], color="tab:blue", label="decoded")
-            ax.set_ylabel(f"{name} (cm/s)" if trial == 0 else "")
+            ax.set_ylabel(f"{part} (cm/s)" if trial == 0 else "")
         axes[0, trial].set_title(f"test reach {trial + 1}")
     axes[0, 0].legend(fontsize="small")
     fig.supxlabel("time (s)")
-    fig.savefig(RESULTS / "ridge_decoded.png", dpi=150)
+    fig.savefig(RESULTS / f"{name}_decoded.png", dpi=150)
     plt.close(fig)
 
 
-def main():
-    rng = np.random.default_rng(seed=0)
-    spikes, velocity, _ = simulate(rng)
-    train, test = split_trials(N_TRIALS, rng)  # same reaches as phase 2b
+def evaluate(spikes, velocity, rng, name):
+    """Choose the penalty, score the test reaches and save both figures."""
+    train, test = split_trials(len(spikes), rng)
     x_train, y_train = make_windows(spikes[train], velocity[train])
     x_test, y_test = make_windows(spikes[test], velocity[test])
 
@@ -145,9 +144,15 @@ def main():
     low, high = bootstrap_interval(y_test, predicted, len(test), rng)
     print(f"test R²: {r2_score(y_test, predicted):.3f}  (95% interval {low:.3f} to {high:.3f})")
 
-    plot_penalty(by_trial, by_bin)
-    plot_decoded(y_test, predicted, len(test))
-    print("saved ridge_penalty.png and ridge_decoded.png in", RESULTS)
+    plot_penalty(by_trial, by_bin, name)
+    plot_decoded(y_test, predicted, len(test), name)
+    print(f"saved {name}_penalty.png and {name}_decoded.png in", RESULTS)
+
+
+def main():
+    rng = np.random.default_rng(seed=0)
+    spikes, velocity, _ = simulate(rng)  # same reaches and split as phase 2b
+    evaluate(spikes, velocity, rng, "ridge")
 
 
 if __name__ == "__main__":
