@@ -21,14 +21,21 @@ movements.
 **On varied reaches** (phase 4a), ridge scores R² = 0.596 (0.544 to 0.626). Every
 reach now has its own direction, distance, duration and start time, and tuning is
 weak enough that no neuron's rate is ever cut off at 0 Hz. The weaker tuning, not
-the variety, causes nearly all of the drop. This is the baseline for later phases.
+the variety, causes nearly all of the drop.
+
+**With more realistic neurons** (phase 4a-ii), ridge scores R² = 0.696 (0.646 to
+0.726). Each neuron now fires 50-150 ms ahead of the hand, and the whole population
+fires up to 30% more or less from reach to reach. The leads make decoding easier and
+the shared changes make it harder. This is the baseline for later phases.
 
 - [x] **1. One neuron:** one reach, one cosine-tuned neuron
 - [x] **2a. Population:** 96 neurons over 200 reaches to 8 targets
 - [x] **2b. Dataset:** velocity targets, trial split, causal windows
 - [x] **3. First decoder:** ridge regression, scored on held-out reaches
 - [x] **4a. Varied reaches:** every reach different, tuning exactly linear
-- [ ] **4. Harder data and a Kalman filter:** neural lead times, shared noise
+- [x] **4a-ii. Realistic neurons:** firing leads the hand, shared gain changes
+- [ ] **4b. Kalman filter:** the classic BCI decoder, against ridge
+- [ ] **4c. Nonlinearity dial:** simulation settings that add nonlinearity
 - [ ] **5. GRU:** a small recurrent network in PyTorch
 - [ ] **6. Tuning recovery:** did the network learn the true tuning?
 - [ ] **7. Real recordings:** MC_Maze from [DANDI 000128](https://dandiarchive.org/dandiset/000128)
@@ -68,6 +75,7 @@ uv pip install numpy matplotlib pytest
 .venv/bin/python scripts/dataset.py      # phase 2b
 .venv/bin/python scripts/ridge.py        # phase 3, about a minute
 .venv/bin/python scripts/ridge_varied.py # phase 4a, about a minute
+.venv/bin/python scripts/ridge_harder.py # phase 4a-ii, about a minute
 .venv/bin/python -m pytest
 ```
 
