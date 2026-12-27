@@ -11,7 +11,7 @@ linear one?**
 ## Status
 
 The project is being rebuilt from scratch in small phases. The earlier version
-is on the [`main`](../../tree/main) branch.
+is kept at the [`old-pipeline`](../../tree/old-pipeline) tag.
 
 **First result, on simulated data:** ridge regression decodes hand velocity with
 R² = 0.930 on 40 held-out reaches (95% interval 0.921 to 0.934, from resampling
